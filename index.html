@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ameera Fathima S - Software Developer & AI Engineer Portfolio</title>
+  <meta name="description" content="Interactive 3D Portfolio of Ameera Fathima S - Computer Science Engineer, Backend & Cloud Developer, AI & RAG Specialist.">
+
+  <!-- Google Fonts & Lucide Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Three.js, Canvas Confetti & Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #070913;
+      --bg-card: rgba(18, 22, 41, 0.65);
+      --bg-card-hover: rgba(28, 35, 64, 0.85);
+      --border-glow: rgba(99, 102, 241, 0.25);
+      --primary: #6366f1;
+      --primary-glow: #818cf8;
+      --secondary: #06b6d4;
+      --accent: #ec4899;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --gradient-brand: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+      --glass-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    #canvas-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .cursor-glow {
+      position: fixed;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(6, 182, 212, 0.05) 40%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 0;
+    }
+
+    header {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 1200px;
+      z-index: 100;
+      background: rgba(10, 13, 26, 0.7);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 100px;
+      padding: 12px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      background: var(--gradient-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-main);
+    }
+
+    .btn-connect {
+      background: var(--gradient-brand);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+      transition: transform 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-connect:hover {
+      transform: translateY(-2px);
+    }
+
+    section {
+      padding: 120px 20px 60px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      margin-bottom: 48px;
+      font-size: 1rem;
+    }
+
+    .hero {
+      min-height: 90vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 40px;
+      padding-top: 140px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 50px;
+      color: var(--primary-glow);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .hero-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 3.5rem;
+      line-height: 1.1;
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+
+    .gradient-text {
+      background: var(--gradient-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      line-height: 1.7;
+      margin-bottom: 32px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 28px;
+      margin-bottom: 36px;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-main);
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-2px);
+    }
+
+    /* 3D Interactive Card / Avatar Sphere */
+    .hero-avatar-wrapper {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .tilt-card {
+      width: 100%;
+      max-width: 420px;
+      height: 460px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-glow);
+      border-radius: 24px;
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      backdrop-filter: blur(12px);
+      box-shadow: var(--glass-shadow);
+      transition: transform 0.1s ease-out;
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+
+    .avatar-icon-box {
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: var(--gradient-brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 40px rgba(99, 102, 241, 0.6);
+      transform: translateZ(40px);
+      font-size: 4rem;
+      color: white;
+    }
+
+    .card-info {
+      text-align: center;
+      transform: translateZ(30px);
+    }
+
+    .card-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .card-tag {
+      color: var(--secondary);
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .card-chips {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Skills Grid */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+    }
+
+    .skill-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+      transition: all 0.3s ease;
+    }
+
+    .skill-card:hover {
+      border-color: rgba(99, 102, 241, 0.4);
+      transform: translateY(-5px);
+    }
+
+    .skill-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(99, 102, 241, 0.15);
+      color: var(--primary-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .skill-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .skill-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .skill-badge {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .skill-badge span {
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(99, 102, 241, 0.2);
+      color: var(--primary-glow);
+    }
+
+    /* Projects Cards */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 32px;
+    }
+
+    .project-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      padding: 28px;
+      backdrop-filter: blur(12px);
+      transition: all 0.4s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .project-card:hover {
+      border-color: rgba(99, 102, 241, 0.5);
+      transform: translateY(-8px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .project-header-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(6, 182, 212, 0.2) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--secondary);
+      margin-bottom: 20px;
+    }
+
+    .project-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .project-desc {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .project-tech {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 24px;
+    }
+
+    .tech-pill {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 50px;
+      background: rgba(6, 182, 212, 0.1);
+      border: 1px solid rgba(6, 182, 212, 0.2);
+      color: var(--secondary);
+    }
+
+    .btn-github {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: auto;
+      transition: background 0.3s;
+    }
+
+    .btn-github:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    /* Experience Timeline */
+    .timeline {
+      position: relative;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 20px;
+      width: 2px;
+      height: 100%;
+      background: linear-gradient(to bottom, var(--primary), var(--secondary), transparent);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-left: 60px;
+      margin-bottom: 40px;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: 11px;
+      top: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--bg-dark);
+      border: 3px solid var(--primary);
+      box-shadow: 0 0 15px var(--primary);
+    }
+
+    .timeline-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+    }
+
+    .timeline-role {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .timeline-company {
+      color: var(--secondary);
+      font-weight: 600;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timeline-date {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .timeline-list {
+      list-style: disc;
+      padding-left: 20px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .edu-cert-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+    }
+
+    .edu-card, .cert-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+      margin-bottom: 16px;
+    }
+
+    .edu-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .edu-inst {
+      color: var(--primary-glow);
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .edu-score {
+      display: inline-block;
+      padding: 4px 10px;
+      background: rgba(236, 72, 153, 0.15);
+      border: 1px solid rgba(236, 72, 153, 0.3);
+      color: var(--accent);
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    .terminal-container {
+      background: #0d1117;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      font-family: monospace;
+    }
+
+    .terminal-header {
+      background: #161b22;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-red { background: #ff5f56; }
+    .dot-yellow { background: #ffbd2e; }
+    .dot-green { background: #27c93f; }
+
+    .terminal-body {
+      padding: 20px;
+      min-height: 200px;
+      color: #7ee787;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .terminal-line {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .terminal-input {
+      background: transparent;
+      border: none;
+      color: #f0f6fc;
+      font-family: inherit;
+      font-size: inherit;
+      outline: none;
+      width: 100%;
+    }
+
+    .contact-card {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.15) 0%, rgba(6, 182, 212, 0.15) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 32px;
+      padding: 48px;
+      text-align: center;
+      backdrop-filter: blur(16px);
+      box-shadow: var(--glass-shadow);
+    }
+
+    .contact-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .contact-links {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 32px;
+    }
+
+    .contact-btn {
+      padding: 12px 28px;
+      border-radius: 50px;
+      font-weight: 600;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .contact-email { background: var(--text-main); color: var(--bg-dark); }
+    .contact-linkedin { background: #0a66c2; color: white; }
+    .contact-github { background: #24292e; color: white; }
+
+    footer {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; text-align: center; }
+      .hero-cta, .hero-stats { justify-content: center; }
+      .edu-cert-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="canvas-container"></div>
+  <div class="cursor-glow" id="cursor-glow"></div>
+
+  <header>
+    <div class="logo">
+      <i data-lucide="terminal"></i> AMEERA.DEV
+    </div>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#education">Education</a></li>
+      <li><a href="#terminal">Terminal</a></li>
+    </ul>
+    <button class="btn-connect" onclick="triggerConfetti()">
+      <i data-lucide="sparkles"></i> Connect
+    </button>
+  </header>
+
+  <section id="about" class="hero">
+    <div class="hero-left">
+      <div class="hero-badge">
+        <i data-lucide="code-2"></i> Computer Science Engineer & AI Specialist
+      </div>
+      <h1 class="hero-title">
+        Building Scalable <span class="gradient-text">APIs, Cloud & AI</span> Solutions.
+      </h1>
+      <p class="hero-desc">
+        Hi, I'm <strong>Ameera Fathima S</strong> — a passionate backend software engineer and cloud practitioner based in Salem, India. Specialized in FastAPI, Django, AWS, Docker, and RAG AI Chatbots.
+      </p>
+      
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-num">7.87</span>
+          <span class="stat-label">B.E. CGPA</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">3+</span>
+          <span class="stat-label">Core Projects</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">4+</span>
+          <span class="stat-label">AWS & AI Certs</span>
+        </div>
+      </div>
+
+      <div class="hero-cta">
+        <a href="#projects" class="btn-connect">
+          <i data-lucide="folder-git-2"></i> Explore Projects
+        </a>
+        <a href="http://linkedin.com/in/ameera-fathima" target="_blank" class="btn-secondary">
+          <i data-lucide="linkedin"></i> LinkedIn
+        </a>
+        <a href="https://github.com/ameerafathimas" target="_blank" class="btn-secondary">
+          <i data-lucide="github"></i> GitHub
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-avatar-wrapper">
+      <div class="tilt-card" id="tiltCard">
+        <div class="avatar-icon-box">
+          <i data-lucide="user-check"></i>
+        </div>
+        <div class="card-info">
+          <h2 class="card-name">Ameera Fathima S</h2>
+          <p class="card-tag">Backend & Cloud Engineer</p>
+          <div class="card-chips">
+            <span class="chip">Python Advanced</span>
+            <span class="chip">FastAPI / Django</span>
+            <span class="chip">AWS & Docker</span>
+            <span class="chip">LangChain RAG</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <h2 class="section-title"><i data-lucide="cpu" style="color: var(--primary-glow);"></i> Technical Expertise</h2>
+    <p class="section-subtitle">Core engineering disciplines and modern stack proficiency.</p>
+
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="skill-icon"><i data-lucide="code"></i></div>
+        <h3 class="skill-title">Languages</h3>
+        <div class="skill-tags">
+          <div class="skill-badge">Python <span>Advanced</span></div>
+          <div class="skill-badge">Java <span>Intermediate</span></div>
+          <div class="skill-badge">C <span>Beginner</span></div>
+          <div class="skill-badge">JavaScript <span>Web</span></div>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="skill-icon"><i data-lucide="layers"></i></div>
+        <h3 class="skill-title">Frameworks & Backend</h3>
+        <div class="skill-tags">
+          <div class="skill-badge">FastAPI</div>
+          <div class="skill-badge">Django</div>
+          <div class="skill-badge">Streamlit</div>
+          <div class="skill-badge">LangChain</div>
+          <div class="skill-badge">REST APIs</div>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="skill-icon"><i data-lucide="cloud"></i></div>
+        <h3 class="skill-title">Cloud & DevOps</h3>
+        <div class="skill-tags">
+          <div class="skill-badge">AWS EC2 / S3</div>
+          <div class="skill-badge">AWS DynamoDB</div>
+          <div class="skill-badge">Docker</div>
+          <div class="skill-badge">Docker Compose</div>
+          <div class="skill-badge">Git & GitHub</div>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="skill-icon"><i data-lucide="database"></i></div>
+        <h3 class="skill-title">Databases & AI Vector</h3>
+        <div class="skill-tags">
+          <div class="skill-badge">MySQL</div>
+          <div class="skill-badge">SQLAlchemy ORM</div>
+          <div class="skill-badge">ChromaDB</div>
+          <div class="skill-badge">Vector Search</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <h2 class="section-title"><i data-lucide="briefcase" style="color: var(--secondary);"></i> Internship Experience</h2>
+    <p class="section-subtitle">Hands-on industry experience building scalable systems.</p>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <h3 class="timeline-role">Cloud Computing Intern</h3>
+          <div class="timeline-company"><i data-lucide="building-2"></i> White & Box, Bangalore (Offline)</div>
+          <div class="timeline-date">Duration: 1 Month</div>
+          <ul class="timeline-list">
+            <li>Learned cloud virtualization, network architecture, and automated cloud infrastructure deployments.</li>
+            <li>Engineered an automated <strong>Hash-Based Auto-Deploy System</strong> combining Python, Flask, AWS S3, EC2, and DynamoDB.</li>
+            <li>Collaborated in agile team sprints to optimize server provisioning pipelines.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-card">
+          <h3 class="timeline-role">Python Programming Intern</h3>
+          <div class="timeline-company"><i data-lucide="code"></i> Code Alpha (Online)</div>
+          <div class="timeline-date">Project-Based Remote Internship</div>
+          <ul class="timeline-list">
+            <li>Developed production-level Python applications using Object-Oriented Programming (OOP) design patterns.</li>
+            <li>Implemented modular file processing, robust exception handling, and clean code principles.</li>
+            <li>Enhanced problem solving and debugging workflows through rigorous code reviews.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <h2 class="section-title"><i data-lucide="folder-git" style="color: var(--accent);"></i> Featured Projects</h2>
+    <p class="section-subtitle">Real-world applications engineered for speed, AI intelligence, and reliability.</p>
+
+    <div class="projects-grid">
+      <div class="project-card">
+        <div class="project-header-icon"><i data-lucide="hotel"></i></div>
+        <h3 class="project-title">Real-Time Hotel Booking API</h3>
+        <p class="project-desc">
+          Designed a RESTful microservice with FastAPI and SQLAlchemy to handle real-time inventory management, prevention of room overbooking, and Docker containerization.
+        </p>
+        <div class="project-tech">
+          <span class="tech-pill">FastAPI</span>
+          <span class="tech-pill">MySQL</span>
+          <span class="tech-pill">SQLAlchemy</span>
+          <span class="tech-pill">Docker</span>
+        </div>
+        <a href="https://github.com/ameerafathimas/bookstay-api" target="_blank" class="btn-github">
+          <i data-lucide="github"></i> View Repository
+        </a>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header-icon"><i data-lucide="bot"></i></div>
+        <h3 class="project-title">AI Chatbot with RAG</h3>
+        <p class="project-desc">
+          Company knowledge FAQ bot powered by Retrieval-Augmented Generation (RAG). Uses LangChain, ChromaDB vector search, and Streamlit interactive interface.
+        </p>
+        <div class="project-tech">
+          <span class="tech-pill">LangChain</span>
+          <span class="tech-pill">ChromaDB</span>
+          <span class="tech-pill">Streamlit</span>
+          <span class="tech-pill">Python</span>
+        </div>
+        <a href="https://github.com/ameerafathimas/company-rag-chatbot" target="_blank" class="btn-github">
+          <i data-lucide="github"></i> View Repository
+        </a>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header-icon"><i data-lucide="server"></i></div>
+        <h3 class="project-title">Hash-Based Auto-Deploy CI/CD</h3>
+        <p class="project-desc">
+          Automated deployment tool calculating SHA-256 fingerprints to eliminate redundant AWS builds. Features Paramiko SSH asset routing and S3 static sync.
+        </p>
+        <div class="project-tech">
+          <span class="tech-pill">AWS EC2/S3</span>
+          <span class="tech-pill">DynamoDB</span>
+          <span class="tech-pill">SHA-256</span>
+          <span class="tech-pill">Flask</span>
+        </div>
+        <a href="https://github.com/ameerafathimas/Hash-based-auto-deploy-system" target="_blank" class="btn-github">
+          <i data-lucide="github"></i> View Repository
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section id="education">
+    <h2 class="section-title"><i data-lucide="graduation-cap" style="color: var(--primary-glow);"></i> Education & Certifications</h2>
+    <p class="section-subtitle">Academic record and technical certifications.</p>
+
+    <div class="edu-cert-grid">
+      <div>
+        <h3 style="margin-bottom: 20px; font-size: 1.2rem; display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="book-open"></i> Academic Background
+        </h3>
+        
+        <div class="edu-card">
+          <div class="edu-title">B.E. Computer Science and Engineering</div>
+          <div class="edu-inst">Dhirajlal Gandhi College of Technology, Salem</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted);">2023 – 2027</div>
+          <div class="edu-score">CGPA: 7.87 / 10.0</div>
+        </div>
+
+        <div class="edu-card">
+          <div class="edu-title">Higher Secondary Certificate (HSC - Class 12)</div>
+          <div class="edu-inst">Cluny Matric Higher Secondary School, Salem</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted);">2021 – 2023</div>
+          <div class="edu-score">Score: 77%</div>
+        </div>
+
+        <div class="edu-card">
+          <div class="edu-title">SSLC (Class 10)</div>
+          <div class="edu-inst">L.E.F. Eden Garden Matric School, Salem</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted);">2019 – 2021</div>
+          <div class="edu-score">Score: 90%</div>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="margin-bottom: 20px; font-size: 1.2rem; display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="award"></i> Certifications & Badges
+        </h3>
+        
+        <div class="cert-card">
+          <div class="edu-title">AWS Certified Cloud Practitioner</div>
+          <div class="edu-inst">Udemy</div>
+        </div>
+
+        <div class="cert-card">
+          <div class="edu-title">Fundamentals of DevOps on AWS</div>
+          <div class="edu-inst">Simplilearn</div>
+        </div>
+
+        <div class="cert-card">
+          <div class="edu-title">Introduction to Generative AI</div>
+          <div class="edu-inst">Google Cloud Skills Boost</div>
+        </div>
+
+        <div class="cert-card">
+          <div class="edu-title">Advanced Python Programming</div>
+          <div class="edu-inst">Simplilearn</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="terminal">
+    <h2 class="section-title"><i data-lucide="terminal" style="color: var(--secondary);"></i> Interactive Dev Console</h2>
+    <p class="section-subtitle">Type <code>help</code>, <code>skills</code>, <code>projects</code>, or <code>contact</code> below.</p>
+
+    <div class="terminal-container">
+      <div class="terminal-header">
+        <div class="dot dot-red"></div>
+        <div class="dot dot-yellow"></div>
+        <div class="dot dot-green"></div>
+        <div style="color: var(--text-muted); font-size: 0.8rem; margin: 0 auto;">ameera@portfolio:~ (bash)</div>
+      </div>
+      <div class="terminal-body" id="terminalOutput">
+        <div>Welcome to Ameera's interactive shell v1.0.0</div>
+        <div>Type <span style="color:#f1fa8c">'help'</span> for available commands.</div>
+        <br>
+      </div>
+      <div class="terminal-line" style="padding: 0 20px 20px;">
+        <span style="color:#ec4899">ameera@dev:~$</span>
+        <input type="text" id="terminalInput" class="terminal-input" placeholder="type a command..." autofocus>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="contact-card">
+      <h2 class="contact-title">Let's Connect & Collaborate!</h2>
+      <p style="color: var(--text-muted); max-width: 600px; margin: 0 auto;">
+        I am currently seeking software development internships and backend engineering roles. Feel free to reach out!
+      </p>
+      
+      <div class="contact-links">
+        <a href="mailto:ameerafathima39@gmail.com" class="contact-btn contact-email">
+          <i data-lucide="mail"></i> Email Me
+        </a>
+        <a href="http://linkedin.com/in/ameera-fathima" target="_blank" class="contact-btn contact-linkedin">
+          <i data-lucide="linkedin"></i> LinkedIn Profile
+        </a>
+        <a href="https://github.com/ameerafathimas" target="_blank" class="contact-btn contact-github">
+          <i data-lucide="github"></i> GitHub Profile
+        </a>
+        <a href="https://leetcode.com/Ameerafathima_25" target="_blank" class="contact-btn" style="background: #ffa116; color: white;">
+          <i data-lucide="code-2"></i> LeetCode Profile
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2026 Ameera Fathima S. Designed with 3D Animations & Modern Web Standards.</p>
+  </footer>
+
+  <script>
+    lucide.createIcons();
+
+    // 3D Three.js background
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    const geometry = new THREE.BufferGeometry();
+    const count = 300;
+    const positions = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
+
+    const color1 = new THREE.Color(0x6366f1);
+    const color2 = new THREE.Color(0x06b6d4);
+
+    for (let i = 0; i < count * 3; i += 3) {
+      positions[i] = (Math.random() - 0.5) * 20;
+      positions[i + 1] = (Math.random() - 0.5) * 20;
+      positions[i + 2] = (Math.random() - 0.5) * 20;
+
+      const mixedColor = color1.clone().lerp(color2, Math.random());
+      colors[i] = mixedColor.r;
+      colors[i + 1] = mixedColor.g;
+      colors[i + 2] = mixedColor.b;
+    }
+
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+    const material = new THREE.PointsMaterial({
+      size: 0.08,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.8
+    });
+
+    const particles = new THREE.Points(geometry, material);
+    scene.add(particles);
+
+    const torusGeo = new THREE.TorusKnotGeometry(2.5, 0.6, 100, 16);
+    const torusMat = new THREE.MeshBasicMaterial({
+      color: 0x6366f1,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.15
+    });
+    const torus = new THREE.Mesh(torusGeo, torusMat);
+    torus.position.set(5, 0, -5);
+    scene.add(torus);
+
+    camera.position.z = 8;
+
+    let mouseX = 0, mouseY = 0;
+    const cursorGlow = document.getElementById('cursor-glow');
+
+    window.addEventListener('mousemove', (e) => {
+      mouseX = (e.clientX / window.innerWidth) - 0.5;
+      mouseY = (e.clientY / window.innerHeight) - 0.5;
+
+      cursorGlow.style.left = e.clientX + 'px';
+      cursorGlow.style.top = e.clientY + 'px';
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      particles.rotation.y += 0.001;
+      particles.rotation.x += 0.0005;
+
+      torus.rotation.x += 0.003;
+      torus.rotation.y += 0.005;
+
+      camera.position.x += (mouseX * 2 - camera.position.x) * 0.05;
+      camera.position.y += (-mouseY * 2 - camera.position.y) * 0.05;
+      camera.lookAt(scene.position);
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // 3D Tilt Gesture
+    const card = document.getElementById('tiltCard');
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      
+      const rotateX = (-y / rect.height) * 30;
+      const rotateY = (x / rect.width) * 30;
+
+      card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.05, 1.05, 1.05)`;
+    });
+
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
+    });
+
+    function triggerConfetti() {
+      confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+    }
+
+    // Terminal logic
+    const termInput = document.getElementById('terminalInput');
+    const termOutput = document.getElementById('terminalOutput');
+
+    termInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const input = termInput.value.trim().toLowerCase();
+        termInput.value = '';
+
+        const line = document.createElement('div');
+        line.innerHTML = `<span style="color:#ec4899">ameera@dev:~$</span> ${input}`;
+        termOutput.appendChild(line);
+
+        let response = '';
+
+        switch (input) {
+          case 'help':
+            response = 'Available commands: <span style="color:#50fa7b">skills, projects, education, contact, clear, bio</span>';
+            break;
+          case 'skills':
+            response = 'Languages: Python, Java, C<br>Backend: FastAPI, Django, LangChain, REST API<br>Cloud/DevOps: AWS (EC2, S3, DynamoDB), Docker, Git';
+            break;
+          case 'projects':
+            response = '1. BookStay API (FastAPI + Docker)<br>2. RAG AI Chatbot (LangChain + ChromaDB)<br>3. Hash Auto-Deploy CI/CD (AWS + Python)';
+            break;
+          case 'education':
+            response = 'B.E. Computer Science & Engg - Dhirajlal Gandhi College of Tech (CGPA: 7.87)';
+            break;
+          case 'contact':
+            response = 'Email: ameerafathima39@gmail.com | LinkedIn: ameera-fathima | Phone: +91 9092766662';
+            break;
+          case 'bio':
+            response = 'Motivated CS student passionate about backend engineering, cloud automation, and building intelligent RAG applications.';
+            break;
+          case 'clear':
+            termOutput.innerHTML = '';
+            return;
+          default:
+            response = `Command not recognized: '${input}'. Type <span style="color:#f1fa8c">'help'</span> for options.`;
+        }
+
+        const respLine = document.createElement('div');
+        respLine.style.marginBottom = '12px';
+        respLine.style.color = '#8be9fd';
+        respLine.innerHTML = response;
+        termOutput.appendChild(respLine);
+        termOutput.scrollTop = termOutput.scrollHeight;
+      }
+    });
+  </script>
+</body>
+</html>
